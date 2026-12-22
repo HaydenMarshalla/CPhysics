@@ -241,7 +241,7 @@ bool polygonVsPolygon(Contact& contact, const Polygon* polygonA, const Polygon* 
 	}
 
 	// Two touching points are merged into their midpoint, so a flat edge rests on a
-	// single point. Simple, but it is the main reason tall stacks are not very stable.
+	// single point. Simple, but keeping both points would support a flat edge better.
 	if (touchingCount == 1) {
 		contact.point = touching[0];
 		contact.penetration = totalPenetration;
