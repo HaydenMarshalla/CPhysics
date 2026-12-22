@@ -82,10 +82,11 @@ endif()
 #
 # These targets compile vendored code that we do not maintain. They are
 # intentionally excluded from the project's warning discipline so warnings
-# in upstream sources cannot break the build.
+# in upstream sources cannot break the build. Their headers are marked SYSTEM so
+# the same holds when our own code includes them.
 
 add_library(cphysics_glad STATIC third_party/GLAD/src/glad.c)
-target_include_directories(cphysics_glad
+target_include_directories(cphysics_glad SYSTEM
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/third_party/GLAD/include"
 )
@@ -97,7 +98,7 @@ add_library(cphysics_imgui STATIC
     third_party/imgui/imgui_impl_glfw.cpp
     third_party/imgui/imgui_impl_opengl3.cpp
 )
-target_include_directories(cphysics_imgui
+target_include_directories(cphysics_imgui SYSTEM
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/third_party"
         "${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui"
@@ -142,9 +143,12 @@ if(CPHYSICS_WARNINGS_AS_ERRORS)
             $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Werror>
     )
 endif()
-target_include_directories(cphysics_testbed
+target_include_directories(cphysics_testbed SYSTEM
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/third_party"    # cereal
+)
+target_include_directories(cphysics_testbed
+    PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/testbed"        # Settings.h, Colour.h, Tests/...
 )
 target_link_libraries(cphysics_testbed
