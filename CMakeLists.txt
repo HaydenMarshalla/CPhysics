@@ -66,7 +66,7 @@ if(NOT TARGET glfw AND NOT TARGET glfw3)
     FetchContent_Declare(
         glfw
         GIT_REPOSITORY https://github.com/glfw/glfw.git
-        GIT_TAG 3.4
+        GIT_TAG 3.5.1
     )
     FetchContent_MakeAvailable(glfw)
 endif()
@@ -85,7 +85,7 @@ endif()
 # in upstream sources cannot break the build. Their headers are marked SYSTEM so
 # the same holds when our own code includes them.
 
-add_library(cphysics_glad STATIC third_party/GLAD/src/glad.c)
+add_library(cphysics_glad STATIC third_party/GLAD/src/gl.c)
 target_include_directories(cphysics_glad SYSTEM
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/third_party/GLAD/include"
@@ -94,6 +94,7 @@ target_include_directories(cphysics_glad SYSTEM
 add_library(cphysics_imgui STATIC
     third_party/imgui/imgui.cpp
     third_party/imgui/imgui_draw.cpp
+    third_party/imgui/imgui_tables.cpp
     third_party/imgui/imgui_widgets.cpp
     third_party/imgui/imgui_impl_glfw.cpp
     third_party/imgui/imgui_impl_opengl3.cpp
@@ -103,9 +104,8 @@ target_include_directories(cphysics_imgui SYSTEM
         "${CMAKE_CURRENT_SOURCE_DIR}/third_party"
         "${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui"
 )
-# imgui_impl_opengl3.h auto-detects the GL loader from headers on the include
-# path; expose GLAD publicly so consumers including that header pick it up.
-target_link_libraries(cphysics_imgui PUBLIC ${CPHYSICS_GLFW_TARGET} cphysics_glad)
+# ImGui brings its own GL loader, which opens the GL library at run time.
+target_link_libraries(cphysics_imgui PUBLIC ${CPHYSICS_GLFW_TARGET} ${CMAKE_DL_LIBS})
 
 # ---- Testbed --------------------------------------------------------------
 

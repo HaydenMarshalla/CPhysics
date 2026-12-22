@@ -107,8 +107,10 @@ static void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 	glViewport(0, 0, width, height);
 }
 
-static void MouseMotionCallback(GLFWwindow*, double dx, double dy)
+static void MouseMotionCallback(GLFWwindow* window, double dx, double dy)
 {
+	ImGui_ImplGlfw_CursorPosCallback(window, dx, dy);
+
 	Vectors2D ps((float)dx, (float)dy);
 	Vectors2D pw = camera.convertScreenToWorld(ps);
 
@@ -390,13 +392,14 @@ static void initGlfw() {
 }
 
 static void initGlad() {
-	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+	const int version = gladLoadGL(glfwGetProcAddress);
+	if (version == 0)
 	{
 		std::cout << "Failed to initialize GLAD" << std::endl;
 		throw std::exception();
 	}
 
-	printf("GL %d.%d ", GLVersion.major, GLVersion.minor);
+	printf("GL %d.%d ", GLAD_VERSION_MAJOR(version), GLAD_VERSION_MINOR(version));
 	printf("OpenGL %s, GLSL %s\n", glGetString(GL_VERSION), glGetString(GL_SHADING_LANGUAGE_VERSION));
 }
 
@@ -410,7 +413,10 @@ static void initImgui() {
 	const char* glslVersion = NULL;
 #endif
 
+	// Our own callbacks forward to ImGui, so it must not install its own over them.
 	bool success = ImGui_ImplGlfw_InitForOpenGL(window, false);
+	glfwSetWindowFocusCallback(window, ImGui_ImplGlfw_WindowFocusCallback);
+	glfwSetCursorEnterCallback(window, ImGui_ImplGlfw_CursorEnterCallback);
 
 	if (success == false)
 	{
@@ -444,6 +450,7 @@ static void applyImguiStyle()
 	colors[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.41f, 0.41f, 0.41f, 1.00f);
 	colors[ImGuiCol_ScrollbarGrabActive] = ImVec4(0.51f, 0.51f, 0.51f, 1.00f);
 	colors[ImGuiCol_CheckMark] = ImVec4(1.00f, 1.00f, 1.00f, 1.00f);
+	colors[ImGuiCol_CheckboxSelectedBg] = colors[ImGuiCol_FrameBg];
 	colors[ImGuiCol_SliderGrab] = ImVec4(0.71f, 0.39f, 0.39f, 1.00f);
 	colors[ImGuiCol_SliderGrabActive] = ImVec4(0.84f, 0.66f, 0.66f, 1.00f);
 	colors[ImGuiCol_Button] = ImVec4(0.47f, 0.22f, 0.22f, 0.65f);
@@ -460,9 +467,9 @@ static void applyImguiStyle()
 	colors[ImGuiCol_ResizeGripActive] = ImVec4(0.84f, 0.66f, 0.66f, 0.66f);
 	colors[ImGuiCol_Tab] = ImVec4(0.71f, 0.39f, 0.39f, 0.54f);
 	colors[ImGuiCol_TabHovered] = ImVec4(0.84f, 0.66f, 0.66f, 0.66f);
-	colors[ImGuiCol_TabActive] = ImVec4(0.84f, 0.66f, 0.66f, 0.66f);
-	colors[ImGuiCol_TabUnfocused] = ImVec4(0.07f, 0.10f, 0.15f, 0.97f);
-	colors[ImGuiCol_TabUnfocusedActive] = ImVec4(0.14f, 0.26f, 0.42f, 1.00f);
+	colors[ImGuiCol_TabSelected] = ImVec4(0.84f, 0.66f, 0.66f, 0.66f);
+	colors[ImGuiCol_TabDimmed] = ImVec4(0.07f, 0.10f, 0.15f, 0.97f);
+	colors[ImGuiCol_TabDimmedSelected] = ImVec4(0.14f, 0.26f, 0.42f, 1.00f);
 
 	//TO DO: fonts
 }

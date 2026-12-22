@@ -94,8 +94,8 @@ The engine has been hardened in several important areas:
 - CMake 3.20+
 - C++17 compiler: MSVC, GCC, or Clang
 - OpenGL
-- GLFW 3.4, resolved by `find_package(glfw3)` when available or fetched by CMake FetchContent otherwise
-- Vendored GLAD, Dear ImGui, and cereal
+- GLFW 3.5.1, resolved by `find_package(glfw3)` when available or fetched by CMake FetchContent otherwise
+- Vendored GLAD 2.0.8, Dear ImGui 1.93.1, and cereal 1.3.2
 
 ## Screenshots
 
