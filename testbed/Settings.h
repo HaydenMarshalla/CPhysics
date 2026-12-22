@@ -118,7 +118,7 @@ struct Settings {
 };
 
 inline float generateRandomNoInRange(float min, float max) {
-	return min + static_cast <float> (rand()) / (static_cast <float> (RAND_MAX / (max - min)));
+	return min + static_cast <float> (rand()) / (static_cast <float> (RAND_MAX) / (max - min));
 }
 
 inline int generateRandomNoInRange(int min, int max) {
