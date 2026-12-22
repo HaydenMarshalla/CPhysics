@@ -12,7 +12,7 @@ public:
 	void createAABB() override;
 	void setRotation(real radians) override;
 
-	real const& getRadius() { return radius; }
+	real const& getRadius() const { return radius; }
 private:
 	real radius = 0.0f;
 };

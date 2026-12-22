@@ -175,9 +175,9 @@ void Test::render()
 	}
 	if (settings.drawContacts)
 	{
-		for (const Arbiter& contact : world.getContactsVector()) {
-			Vectors2D point = contact.getContacts(0);
-			Vectors2D line = (contact.getNormal().normal()) * settings.CROSS_LINE_SCALAR;
+		for (const Contact& contact : world.getContactsVector()) {
+			Vectors2D point = contact.point;
+			Vectors2D line = (contact.normal.normal()) * settings.CROSS_LINE_SCALAR;
 			debugDraw.drawCross(point, line, settings.contactPoint);
 			line = line.normal();
 			debugDraw.drawCross(point, line, settings.contactPoint);

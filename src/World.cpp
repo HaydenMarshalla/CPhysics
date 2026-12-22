@@ -1,6 +1,9 @@
 #include "CPhysics/World.h"
 
 #include "CPhysics/Body.h"
+#include "CPhysics/CollisionDetection.h"
+#include "CPhysics/CollisionResponse.h"
+#include "CPhysics/OverlapCorrection.h"
 
 #include <algorithm>
 #include <cmath>
@@ -12,7 +15,6 @@
 
 static const real DEFAULT_PENETRATION_ALLOWANCE = 0.01f;
 static const real DEFAULT_PENETRATION_CORRECTION = 0.1f;
-static const real DEFAULT_BAUMGARTE_BETA = 0.1f;
 static const real BROADPHASE_CELL_SIZE = 50.0f;
 static const real SLEEP_LINEAR_THRESHOLD  = 0.5f;
 static const real SLEEP_ANGULAR_THRESHOLD = 0.3f;
@@ -128,10 +130,8 @@ void World::evaluateCollisionPair(Body* A, Body* B)
 	}
 
 	if (AABBOverLap(A, B)) {
-		Arbiter detect(A, B);
-		detect.narrowPhase();
-		if (detect.getContactCount() > 0) {
-			contacts.push_back(detect);
+		if (std::optional<Contact> contact = findContact(A, B)) {
+			contacts.push_back(*contact);
 			// Wake a sleeping body only when an awake dynamic body reaches it.
 			if (A->isAsleep && !B->isAsleep && B->invMass > 0.0f && B->velocity.len() > SLEEP_LINEAR_THRESHOLD) A->wake();
 			if (B->isAsleep && !A->isAsleep && A->invMass > 0.0f && A->velocity.len() > SLEEP_LINEAR_THRESHOLD) B->wake();
@@ -167,11 +167,11 @@ void World::solveJointConstraints()
 	}
 }
 
-void World::solveVelocityConstraints(real dt, unsigned int iterations, real penetrationAllowance, real baumgarteBeta)
+void World::solveVelocityConstraints(unsigned int iterations)
 {
 	for (unsigned int i = 0; i < iterations; i++) {
-		for (Arbiter contact : contacts) {
-			contact.solve(dt, penetrationAllowance, baumgarteBeta);
+		for (const Contact& contact : contacts) {
+			applyCollisionImpulse(contact);
 		}
 	}
 }
@@ -211,8 +211,8 @@ void World::solvePositionConstraints(real penetrationAllowance, real penetration
 	const unsigned int positionIterations = 4;
 	const real perPass = std::clamp(penetrationCorrection, 0.0f, 1.0f) / static_cast<real>(positionIterations);
 	for (unsigned int i = 0; i < positionIterations; i++) {
-		for (Arbiter contact : contacts) {
-			contact.penetrationResolution(penetrationAllowance, perPass);
+		for (const Contact& contact : contacts) {
+			correctOverlap(contact, penetrationAllowance, perPass);
 		}
 	}
 }
@@ -229,7 +229,7 @@ void World::step(real dt, unsigned int iterations, real penetrationAllowance, re
 	generateContacts();
 	integrateForces(dt);
 	solveJointConstraints();
-	solveVelocityConstraints(dt, iterations, penetrationAllowance, DEFAULT_BAUMGARTE_BETA);
+	solveVelocityConstraints(iterations);
 	integrateVelocities(dt);
 	solvePositionConstraints(penetrationAllowance, penetrationCorrection);
 }

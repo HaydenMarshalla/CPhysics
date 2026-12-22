@@ -15,12 +15,14 @@ option(CPHYSICS_WARNINGS_AS_ERRORS "Treat warnings as errors" OFF)
 # ---- Engine ---------------------------------------------------------------
 
 set(CPHYSICS_ENGINE_SOURCES
-    src/Arbiter.cpp
     src/Body.cpp
     src/Circle.cpp
+    src/CollisionDetection.cpp
+    src/CollisionResponse.cpp
     src/Joint.cpp
     src/JointToBody.cpp
     src/JointToPoint.cpp
+    src/OverlapCorrection.cpp
     src/ParticleExplosion.cpp
     src/Polygon.cpp
     src/ProximityExplosion.cpp

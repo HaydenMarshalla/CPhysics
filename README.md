@@ -7,7 +7,7 @@ CPhysics is a small 2D rigid body physics engine written in C++17 for game-style
 - Circle and convex polygon rigid bodies
 - Static and dynamic bodies with mass, inertia, friction, restitution, forces, torque, and gravity
 - Circle-circle, circle-polygon, and polygon-polygon collision detection
-- Sequential impulse contact solver with friction, restitution, positional correction, and Baumgarte-style velocity bias
+- Sequential impulse contact solver with friction, restitution, and positional correction
 - Spring-style joints between bodies and from bodies to fixed points
 - Ray casting, ray scatter queries, shadow/line-of-sight helpers, slicing, and explosion demos
 - Simple spatial-hash collision broadphase

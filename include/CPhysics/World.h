@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Vectors2D.h"
-#include "Arbiter.h"
+#include "Contact.h"
 #include "Joint.h"
 
 #include <memory>
@@ -55,7 +55,7 @@ public:
 
 	std::vector<Body*> const& getBodies() const;
 	std::vector<Joint*> const& getJoints() const;
-	std::vector<Arbiter> const& getContactsVector() const { return contacts; }
+	std::vector<Contact> const& getContactsVector() const { return contacts; }
 
 private:
 	void validateStepInputs(real dt, real penetrationAllowance, real penetrationCorrection) const;
@@ -63,7 +63,7 @@ private:
 	void evaluateCollisionPair(Body* A, Body* B);
 	void integrateForces(real dt);
 	void solveJointConstraints();
-	void solveVelocityConstraints(real dt, unsigned int iterations, real penetrationAllowance, real baumgarteBeta);
+	void solveVelocityConstraints(unsigned int iterations);
 	void integrateVelocities(real dt);
 	void solvePositionConstraints(real penetrationAllowance, real penetrationCorrection);
 	static void applyLinearDrag(Body* body);
@@ -73,7 +73,7 @@ private:
 
 	Vectors2D w_gravity;
 	std::vector<std::unique_ptr<Body>> bodies;
-	std::vector<Arbiter> contacts;
+	std::vector<Contact> contacts;
 	std::vector<std::unique_ptr<Joint>> joints;
 	mutable std::vector<Body*> bodyView;
 	mutable std::vector<Joint*> jointView;
